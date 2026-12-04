@@ -10,6 +10,11 @@ local_conf_header:
     # the sstate another run built.
     BB_SIGNATURE_HANDLER = "OEBasicHash"
 
+  rm-work: |
+    # Runners carry only sstate and downloads between jobs, so the work
+    # directories are disposable.
+    INHERIT += "rm_work"
+
   parallelism: |
     # Size the build for the runners' memory rather than their core count.
     #
