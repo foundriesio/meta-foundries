@@ -14,9 +14,6 @@ Follow the sections marked **Both configurations**, then the sections for your s
 The examples use `conf/local.conf` for the initial integration.
 For a maintained product, move the settings into your distro or product layer.
 
-> **Draft status:** The examples were reviewed against the Wrynose sources listed in
-> [Source baseline](#source-baseline). Builds and device walkthroughs of both configurations remain pending.
-
 ## Before you begin
 
 **Both configurations**
@@ -24,6 +21,7 @@ For a maintained product, move the settings into your distro or product layer.
 Prepare the following:
 
 - A working Wrynose build and an image that boots on your hardware.
+- The layers required for your configuration, listed in [Dependencies](dependencies.md).
 - Working OSTree integration through the
   [meta-updater project](https://github.com/uptane/meta-updater/tree/wrynose).
   Use that project's information for OSTree configuration, boot integration, and recovery support.
@@ -33,7 +31,6 @@ Prepare the following:
 
 Keep the existing board support package (BSP), distro, networking, and time-synchronization configuration.
 The guide assumes those integrations are already working.
-Use Wrynose-compatible dependencies throughout the build.
 
 ### Check system time before troubleshooting connections
 
@@ -75,28 +72,12 @@ For example, the packaged update service sets its temporary directory to `/run/a
 Use your BSP or vendor distro guide to size partitions and configure any filesystem expansion.
 Confirm the available capacity on the booted device; unused space on the storage medium may lie outside its allocated partitions.
 
-## Add the layers
+## Add the meta-foundries layer
 
 **Both configurations**
 
-Use your distro's normal source-management and build-environment setup.
-Check the enabled layers before adding another copy:
-
-```console
-$ bitbake-layers show-layers
-```
-
-The build needs these layers in addition to its BSP and distro layers:
-
-| Repository | Layers | Required for |
-| --- | --- | --- |
-| `openembedded-core` | `meta` | Both configurations |
-| `meta-openembedded` | `meta-oe`, `meta-python`, `meta-filesystems`, and `meta-networking` | Both configurations and their dependencies |
-| meta-updater | Repository root | Both configurations |
-| meta-foundries | Repository root | Both configurations |
-| meta-virtualization | Repository root | OS and container application updates |
-
-Follow your distro's instructions to add any missing dependencies.
+Prepare the layers for your selected configuration using [Dependencies](dependencies.md).
+Then use your distro's normal source-management and build-environment setup to add meta-foundries.
 For a build managed with a manifest or another source-management tool, add meta-foundries through that tool and select its `wrynose` branch.
 
 For a build where you manage layer checkouts directly, clone meta-foundries into your layer source directory:
@@ -111,26 +92,6 @@ Replace `/absolute/path/to/meta-foundries` with its actual location:
 ```console
 $ bitbake-layers add-layer /absolute/path/to/meta-foundries
 ```
-
-### Add the container dependency
-
-**OS and container application updates only**
-
-Add the Wrynose branch of meta-virtualization through your distro's source-management tool.
-For directly managed checkouts, run the clone command in your layer source directory:
-
-```console
-$ git clone --branch wrynose https://git.yoctoproject.org/meta-virtualization
-```
-
-In the initialized build environment, add that checkout using its actual path:
-
-```console
-$ bitbake-layers add-layer /absolute/path/to/meta-virtualization
-```
-
-The layer makes the Docker package group and related meta-foundries integration available.
-The image configuration below selects the packages to install.
 
 ## Configure the device image
 
@@ -180,7 +141,6 @@ COMPOSE_APP_MANAGER = ""
 This disables Compose application support in `fio-device-register`.
 Leave `packagegroup-foundries-containers` out of your image configuration.
 If an earlier configuration selected that group, remove that selection.
-meta-virtualization is optional for this path; retain it if another part of your distro needs it.
 
 ### Select OS and container application updates
 
@@ -199,8 +159,7 @@ It selects `composectl`, its `aklite-apps` entry point, and Compose support in t
 With meta-virtualization enabled, the package group also installs Docker and Docker Compose.
 The `sota` and `virtualization` distro features enable the layer's Docker configuration and patches.
 
-The BSP must provide the kernel and filesystem support required by the container runtime.
-Resolve runtime prerequisites through your BSP, distro, and meta-virtualization information.
+See [Optional container support](dependencies.md#optional-container-support) for layer and runtime prerequisites.
 
 ### Check the resolved configuration
 
