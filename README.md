@@ -38,7 +38,7 @@ revision: HEAD
 
 ```text
 URI: https://github.com/uptane/meta-updater
-layers: meta-updater (collection "sota")
+layers: meta-updater
 branch: master
 revision: HEAD
 ```
@@ -52,14 +52,14 @@ This layer has an optional dependency on the meta-virtualization layer:
 
 ```text
 URI: https://git.yoctoproject.org/meta-virtualization
-layers: meta-virtualization (collection "virtualization-layer")
+layers: meta-virtualization
 branch: master
 revision: HEAD
 ```
 
 It is only required for container support: the Docker engine, Compose
 Apps, and the dockerd configuration and patches this layer applies. The
-recipes for it live under `dynamic-layers/virtualization-layer/` and are
+recipes for it live under `dynamic-recipes/meta-virtualization/` and are
 only parsed when meta-virtualization is in BBLAYERS. They also need
 `virtualization` in `DISTRO_FEATURES`, and the dockerd changes need
 `sota` there as well. An image with OS updates only does not need the
@@ -88,6 +88,7 @@ configuration fragments it ships, from the distro configuration or
 
 ```text
 OE_FRAGMENTS += "meta-foundries/platform meta-foundries/containers meta-foundries/network"
+OE_FRAGMENTS += "meta-foundries/foundries-sota-client meta-foundries/foundries-compose-app-manager"
 ```
 
 or one at a time with `bitbake-config-build enable-fragment`:
@@ -97,6 +98,9 @@ or one at a time with `bitbake-config-build enable-fragment`:
 | `meta-foundries/platform` | The OTA client, registration tool and configuration daemon |
 | `meta-foundries/containers` | The compose-app manager, plus the Docker engine when meta-virtualization is present |
 | `meta-foundries/network` | NetworkManager as the only manager of the network links |
+| `meta-foundries/foundries-sota-client` | aktualizr-lite as `SOTA_CLIENT`; without it, meta-updater's aktualizr default applies |
+| `meta-foundries/foundries-compose-app-manager` | composectl as `COMPOSE_APP_MANAGER`; without it, the variable is empty |
+| `meta-foundries/foundries-sanity` | Parse-time checks of the configuration above; the CI of this layer enables it |
 
 `bitbake-config-build list-fragments` describes each one. The distro has to
 add `sota` to `DISTRO_FEATURES` as well.
@@ -115,3 +119,5 @@ checks to run before submitting a pull request.
 Detailed usage, build, and testing instructions live in the [`docs/`](docs/)
 directory. [`docs/COMPONENTS.md`](docs/COMPONENTS.md) lists what the layer
 ships and where each component comes from.
+[`docs/VARIABLES.md`](docs/VARIABLES.md) lists the variables that
+change what the layer builds and the file that sets each one.

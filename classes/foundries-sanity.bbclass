@@ -8,26 +8,21 @@
 # FOUNDRIES_REQUIRED_VARS.
 # Warnings: a variable listed in FOUNDRIES_WARN_IF_UNSET is undefined.
 #
-# Enabled globally from conf/layer.conf with INHERIT += "foundries-sanity".
-# FOUNDRIES_SANITY_SKIP = "1" disables the checks for bring-up builds.
-
-FOUNDRIES_SANITY_SKIP ?= "0"
+# Enabled by the meta-foundries/foundries-sanity configuration fragment.
 
 # Variables that raise an error when empty.
 FOUNDRIES_REQUIRED_VARS ?= "SOTA_CLIENT COMPOSE_APP_MANAGER"
+FOUNDRIES_REQUIRED_VARS[doc] = "Variables the foundries-sanity class stops the parse on when they are empty."
 
 # Variables that raise a warning when undefined.
 FOUNDRIES_WARN_IF_UNSET ?= "FIO_DEVICE_API FIO_OAUTH_API"
+FOUNDRIES_WARN_IF_UNSET[doc] = "Variables the foundries-sanity class warns about when they are undefined."
 
 addhandler foundries_sanity_eventhandler
 foundries_sanity_eventhandler[eventmask] = "bb.event.ConfigParsed"
 
 python foundries_sanity_eventhandler() {
     d = e.data
-
-    if d.getVar('FOUNDRIES_SANITY_SKIP') == '1':
-        bb.warn("foundries-sanity: checks skipped (FOUNDRIES_SANITY_SKIP=1)")
-        return
 
     errors = []
 
