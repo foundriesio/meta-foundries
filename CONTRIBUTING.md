@@ -8,6 +8,23 @@ Your help is essential for keeping this project great and for making it better.
 
 In general, contributors should develop on branches based off of `main` and pull requests should be made against `main`.
 
+- `main` is the development branch. It follows the main branch of the upstream layers and of each component, so it can break compatibility with the stable branch.
+- `wrynose` is the stable branch. It follows the Yocto Project LTS release of the same name and the stable branch of each component. The next Yocto Project LTS gets its own stable branch, under the same rules.
+
+Releases are tagged on the stable branch only, never on `main`.
+
+### Backport to the Stable Branch
+
+A change on `main` can go to `wrynose` when it also applies there and does not break compatibility for existing users. Component versions are not backported: each branch follows its own branch of the component.
+
+To backport, add the `backport-wrynose` label to the pull request against `main`, before or after the merge. We encourage the author of the pull request to add it. If you do not have permission to add labels, ask for it in a comment. Once the pull request is merged and has the label, a workflow cherry-picks its commits and opens a pull request against `wrynose`. A maintainer has to approve the CI run of that pull request.
+
+If the cherry-pick conflicts, or the change touches `.github/workflows`, the workflow leaves a comment on the merged pull request instead. In that case, cherry-pick the commits with `git cherry-pick -x` and open the pull request against `wrynose` by hand.
+
+A fix that only concerns `wrynose` goes straight to `wrynose`. Say why in the pull request.
+
+The title of every pull request against `wrynose` starts with `[wrynose]`. The workflow adds it; when you open the pull request by hand, add it yourself.
+
 ## Commit messages
 
 Keep each commit atomic — one logical change per commit, and keep the tree
