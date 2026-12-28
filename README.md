@@ -82,9 +82,36 @@ needed and does not have to be enabled in BBLAYERS.
 
 Run 'bitbake-layers add-layer meta-foundries'
 
-The layer installs nothing on its own. Enable the components with the
-configuration fragments it ships, from the distro configuration or
-`local.conf`:
+The layer installs nothing on its own. Configure the distro first, then enable the fragments, and then set what the machine needs.
+
+### Required: Distro Configuration
+
+Set these in the distro configuration or `local.conf`:
+
+```text
+DISTRO_FEATURES:append = " sota virtualization"
+INHERIT += "sota"
+```
+
+- `sota` turns on OSTree, and needs both lines. The `sota` class comes from meta-updater and builds the OSTree image. The feature alone does not load the class, and the class needs the feature.
+- `virtualization` is for the Docker engine that the `meta-foundries/containers` fragment installs. An OS-only image, without Apps, does not need it.
+
+### Optional: Device Registration
+
+The image builds without this variable:
+
+- `LMP_FACTORY_TAG` is the tag that `fio-device-register` reads from `/etc/os-release`. Without it, pass the tag on the device with `fio-device-register --tag`.
+
+To set it in the image, add the variable to `/etc/os-release` as well:
+
+```text
+LMP_FACTORY_TAG = "main"
+OS_RELEASE_FIELDS:append = " LMP_FACTORY_TAG"
+```
+
+### Configuration Fragments
+
+Enable the components with the configuration fragments this layer ships, from the distro configuration or `local.conf`:
 
 ```text
 OE_FRAGMENTS += "meta-foundries/platform meta-foundries/containers meta-foundries/network"
@@ -99,8 +126,29 @@ or one at a time with `bitbake-config-build enable-fragment`:
 | `meta-foundries/network` | NetworkManager as the only manager of the network links |
 | `meta-foundries/foundries-sanity` | Parse-time checks of the configuration above; the CI of this layer enables it |
 
-`bitbake-config-build list-fragments` describes each one. The distro has to
-add `sota` to `DISTRO_FEATURES` as well.
+`bitbake-config-build list-fragments` describes each one.
+
+### BSP: Machine Configuration
+
+The bootloader and the disk image depend on the machine, not on the distro.
+
+#### The `qemux86-64` Machine
+
+For `qemux86-64`, meta-updater selects U-Boot and builds no `wic` disk image. To boot with GRUB and UEFI instead, set:
+
+```text
+OSTREE_BOOTLOADER = "grub"
+EFI_PROVIDER = "grub-efi"
+WKS_FILE:sota = "efiimage-sota.wks.in"
+IMAGE_BOOT_FILES:sota = ""
+IMAGE_FSTYPES:append:pn-core-image-full-cmdline = " wic wic.qcow2"
+OSTREE_KERNEL_ARGS = "console=${KERNEL_CONSOLE} ${OSTREE_KERNEL_ARGS_COMMON}"
+EXTRA_IMAGEDEPENDS:append = " ovmf"
+```
+
+Replace `core-image-full-cmdline` with the name of your image. Keep the `pn-` override: without it, the initramfs image also gets `wic`, and the build stops on a circular dependency. Start the image with `runqemu ovmf`, because it needs the UEFI firmware.
+
+[`ci/qemux86-64.yml`](ci/qemux86-64.yml) has the configuration that the CI of this layer builds.
 
 ## Contributing
 
