@@ -34,7 +34,7 @@ This layer reads these or depends on their value, but another layer or the distr
 | Variable | Where It Comes From | Why It Matters Here |
 |----------|--------------------|---------------------|
 | `DISTRO_FEATURES` | Distro configuration | Must hold `sota`. With `virtualization` as well, the Docker engine gets the configuration and patches of [`docker-moby-foundries.inc`](../dynamic-recipes/meta-virtualization/recipes-containers/docker/docker-moby-foundries.inc) |
-| `LMP_FACTORY_TAG` | Distro configuration; documented in [`fio-device-register_97.bb`](../recipes-sota/fio-device-register/fio-device-register_97.bb) | Tag `fio-device-register` reads from `/etc/os-release` at registration time. Set it with `OS_RELEASE_FIELDS += "LMP_FACTORY_TAG"`; this layer does not touch `os-release`. The [CI of this layer](../ci/include/base.yml) sets a value for its own builds only |
+| `LMP_FACTORY_TAG` | Distro configuration; documented in [`fio-device-register_97.bb`](../recipes-sota/fio-device-register/fio-device-register_97.bb) | Tag `fio-device-register` reads from `/etc/os-release` at registration time. Set it with `OS_RELEASE_FIELDS:append = " LMP_FACTORY_TAG"`; this layer does not touch `os-release`. The [CI of this layer](../ci/include/base.yml) sets a value for its own builds only |
 | `OSTREE_OSNAME` | [meta-updater](https://github.com/uptane/meta-updater), defaults to `nodistro` | Name of the OSTree deployment. A device keeps the name it was flashed with, so set it before flashing the first device of a fleet |
 
 ## Internal Variables
